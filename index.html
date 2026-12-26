@@ -274,6 +274,11 @@
     <div class="sec">
       <h3>👦 명단 관리</h3>
       <div class="bd">
+        <div id="newYearBox" class="hide" style="background:#f1efff;border:1px solid #d9d4ff;border-radius:12px;padding:12px 14px;margin-bottom:12px">
+          <b style="color:#4b3fc7">2027년 반편성 적용</b>
+          <p class="help" style="margin:4px 0 10px">5학년 52명·6학년 45명(1~9반)으로 명단을 바꿔요. 지금 학생들은 상태가 '2026년'으로 바뀌어 화면에서 숨겨지고, 지난 기록은 시트에 그대로 남아요. 누적 달란트는 0부터 시작해요.</p>
+          <button id="btnNewYear" class="btn sm">2027년 반편성 적용하기</button>
+        </div>
         <div id="rosterChips" class="chips" style="padding-top:0"></div>
         <div class="tbox"><table id="rosterTable"></table></div>
         <div class="bar"><button id="btnAddStu" class="btn ghost sm">＋ 학생 추가</button><div class="sp"></div>
@@ -758,6 +763,7 @@ $('btnSaveStatus').onclick=function(){
 
 /* 명단 */
 function renderRoster(){
+  showNewYear();
   var keys={};S.adm.students.forEach(function(s){keys[clsKey(s.grade,s.cls)]=1});
   var el=$('rosterChips');
   el.innerHTML='<button class="chip'+(S.rosterCls==='all'?' on':'')+'" data-k="all">전체</button>'+
@@ -793,6 +799,18 @@ $('btnSaveRoster').onclick=function(){
   loading(true);call('apiSaveRoster',S.pin,list).then(function(r){
     S.adm=r;S.students=r.students.filter(function(s){return s.state==='재적'});
     buildClasses();renderRoster();renderChips();toast('명단 저장 완료');
+  }).catch(toast).then(function(){loading(false)});
+};
+
+function showNewYear(){
+  var done=(S.adm&&S.adm.students||[]).some(function(s){return String(s.note).indexOf('2027 반편성')>=0});
+  $('newYearBox').classList.toggle('hide',done);
+}
+$('btnNewYear').onclick=function(){
+  if(!confirm('2027년 반편성을 적용할까요?\n\n지금 명단은 화면에서 숨겨지고(기록은 남아요), 새 반편성 97명이 들어가요. 한 번만 할 수 있어요.'))return;
+  loading(true);call('apiApplyNewYear',S.pin).then(function(r){
+    S.adm=r;S.students=r.students.filter(function(s){return s.state==='재적'});
+    buildClasses();renderRoster();renderChips();showNewYear();toast('2027년 반편성을 적용했어요');
   }).catch(toast).then(function(){loading(false)});
 };
 
